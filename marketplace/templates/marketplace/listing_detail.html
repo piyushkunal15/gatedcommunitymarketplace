@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{{ listing.title }}{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-6">
+        {% if listing.image %}
+            <img src="{{ listing.image.url }}" class="img-fluid rounded">
+        {% else %}
+            <div class="bg-secondary-subtle rounded d-flex align-items-center justify-content-center" style="height:280px;">
+                <span class="text-muted">No photo</span>
+            </div>
+        {% endif %}
+    </div>
+    <div class="col-md-6">
+        <h2>{{ listing.title }}</h2>
+        <p class="fs-4 text-success fw-bold">₹{{ listing.price }}</p>
+        <p class="text-muted">{{ listing.get_category_display }} &middot; {{ listing.get_status_display }}</p>
+        <p>{{ listing.description }}</p>
+        <p class="text-muted">Posted by {{ listing.seller.user.first_name|default:listing.seller.user.username }}</p>
+
+        {% if is_seller %}
+            <hr>
+            <h5>Who's interested</h5>
+            {% if interested_buyers %}
+                <ul class="list-group">
+                    {% for interest in interested_buyers %}
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>{{ interest.buyer.user.first_name|default:interest.buyer.user.username }}</span>
+                            <span class="text-muted">Flat {{ interest.buyer.flat_number }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-muted">No one has expressed interest yet.</p>
+            {% endif %}
+            {% if listing.status == 'available' %}
+                <form method="post" action="{% url 'mark_sold' listing.pk %}" class="mt-3">
+                    {% csrf_token %}
+                    <button class="btn btn-outline-danger btn-sm" type="submit">Mark as Sold</button>
+                </form>
+            {% endif %}
+        {% else %}
+            <hr>
+            {% if has_expressed_interest %}
+                <div class="alert alert-success">
+                    You've expressed interest. Seller's flat number: <strong>{{ listing.seller.flat_number }}</strong>
+                    {% if listing.seller.phone %} &middot; {{ listing.seller.phone }}{% endif %}
+                </div>
+            {% else %}
+                <form method="post" action="{% url 'express_interest' listing.pk %}">
+                    {% csrf_token %}
+                    <button class="btn btn-primary" type="submit">Express Interest</button>
+                </form>
+                <p class="text-muted small mt-2">This will reveal the seller's flat number to you, and let them know you're interested.</p>
+            {% endif %}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

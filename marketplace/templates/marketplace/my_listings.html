@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}My Listings{% endblock %}
+{% block content %}
+<h2>My Listings</h2>
+<div class="row">
+    {% for listing in listings %}
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            {% if listing.image %}
+                <img src="{{ listing.image.url }}" class="card-img-top" style="height:180px;object-fit:cover;">
+            {% endif %}
+            <div class="card-body">
+                <h5 class="card-title">{{ listing.title }}</h5>
+                <p class="card-text text-success fw-bold">₹{{ listing.price }}</p>
+                <span class="badge {% if listing.status == 'available' %}bg-success{% else %}bg-secondary{% endif %}">{{ listing.get_status_display }}</span>
+                <div class="mt-2">
+                    <a href="{% url 'listing_detail' listing.pk %}" class="btn btn-outline-primary btn-sm">View / Interests</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <p class="text-muted">You haven't posted anything yet. <a href="{% url 'listing_create' %}">Post your first listing</a>.</p>
+    {% endfor %}
+</div>
+{% endblock %}

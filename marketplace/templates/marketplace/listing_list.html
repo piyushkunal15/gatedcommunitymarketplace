@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Browse Listings{% endblock %}
+{% block content %}
+<h2>{{ request.user.profile.community.name }} Marketplace</h2>
+
+<div class="mb-3">
+    <a href="{% url 'listing_list' %}" class="btn btn-sm btn-outline-secondary {% if not category_filter %}active{% endif %}">All</a>
+    <a href="?category=furniture" class="btn btn-sm btn-outline-secondary {% if category_filter == 'furniture' %}active{% endif %}">Furniture</a>
+    <a href="?category=electronics" class="btn btn-sm btn-outline-secondary {% if category_filter == 'electronics' %}active{% endif %}">Electronics</a>
+    <a href="?category=kids" class="btn btn-sm btn-outline-secondary {% if category_filter == 'kids' %}active{% endif %}">Kids & Baby</a>
+    <a href="?category=books" class="btn btn-sm btn-outline-secondary {% if category_filter == 'books' %}active{% endif %}">Books</a>
+    <a href="?category=appliances" class="btn btn-sm btn-outline-secondary {% if category_filter == 'appliances' %}active{% endif %}">Appliances</a>
+    <a href="?category=vehicles" class="btn btn-sm btn-outline-secondary {% if category_filter == 'vehicles' %}active{% endif %}">Vehicles</a>
+    <a href="?category=other" class="btn btn-sm btn-outline-secondary {% if category_filter == 'other' %}active{% endif %}">Other</a>
+</div>
+
+<div class="row">
+    {% for listing in listings %}
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            {% if listing.image %}
+                <img src="{{ listing.image.url }}" class="card-img-top" style="height:180px;object-fit:cover;">
+            {% endif %}
+            <div class="card-body">
+                <h5 class="card-title">{{ listing.title }}</h5>
+                <p class="card-text text-success fw-bold">₹{{ listing.price }}</p>
+                <p class="card-text text-muted small">{{ listing.get_category_display }}</p>
+                <a href="{% url 'listing_detail' listing.pk %}" class="btn btn-outline-primary btn-sm">View</a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <p class="text-muted">No listings yet in your community. Be the first to <a href="{% url 'listing_create' %}">post one</a>!</p>
+    {% endfor %}
+</div>
+{% endblock %}
